@@ -20,9 +20,6 @@ concurrency:
   group: deploy-notes
   cancel-in-progress: true
 
-env:
-  BUNDLE_GEMFILE: docs/Gemfile
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
