@@ -9,6 +9,12 @@ I am following a curated list of [papers](https://docs.google.com/spreadsheets/d
 
 </div>
 
+## Research Notes
+
+[Read the notes on GitHub Pages](https://yashkhairnar.github.io/papers/). To write a note in your browser, use **New note on GitHub** on the site. To work locally, add a Markdown file in [`docs/_notes/`](./docs/_notes/) with `title` and `summary` fields. See the [starter note](./docs/_notes/writing-a-note.md) for an example.
+
+GitHub Pages rebuilds the site whenever notes are added or updated on `main`.
+
 ## 🚀 Projects & Implementations
 *Code, notebooks, and full implementations for various research topics.*
 

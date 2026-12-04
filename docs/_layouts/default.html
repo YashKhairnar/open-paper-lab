@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
+    <link rel="stylesheet" href="{{ '/assets/notes.css' | relative_url }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="wrap topbar" aria-label="Main navigation">
+        <a class="brand" href="{{ '/' | relative_url }}">Research Notes</a>
+        <a href="{{ site.repo_url }}">GitHub repository</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      {{ content }}
+    </main>
+  </body>
+</html>

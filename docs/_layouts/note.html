@@ -1,0 +1,14 @@
+---
+layout: default
+---
+<article class="note">
+  <a class="back" href="{{ '/' | relative_url }}">All notes</a>
+  <div class="heading-row">
+    <h1>{{ page.title | escape }}</h1>
+    <a class="button" href="{{ site.repo_url }}/edit/{{ site.repo_branch }}/docs/{{ page.path | uri_escape }}">Edit on GitHub</a>
+  </div>
+  {% if page.summary %}<p class="intro">{{ page.summary | escape }}</p>{% endif %}
+  <div class="prose">
+    {{ content }}
+  </div>
+</article>

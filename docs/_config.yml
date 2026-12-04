@@ -1,0 +1,19 @@
+title: Research Notes
+description: Paper summaries, implementation details, and open questions.
+url: https://yashkhairnar.github.io
+baseurl: /papers
+repo_url: https://github.com/YashKhairnar/papers
+repo_branch: main
+markdown: kramdown
+
+collections:
+  notes:
+    output: true
+    permalink: /notes/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: notes
+    values:
+      layout: note

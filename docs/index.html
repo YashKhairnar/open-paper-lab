@@ -1,0 +1,34 @@
+---
+layout: default
+---
+{% capture note_template %}---
+title: "Paper title"
+summary: "What this note covers."
+---
+
+## Main idea
+
+## Implementation notes
+
+## Open questions
+{% endcapture %}
+<section class="library" aria-labelledby="library-title">
+  <div class="heading-row">
+    <h1 id="library-title">Research Notes</h1>
+    <a class="button primary" href="{{ site.repo_url }}/new/{{ site.repo_branch }}/docs/_notes?filename=new-note.md&amp;value={{ note_template | url_encode }}">New note on GitHub</a>
+  </div>
+  <p class="intro">{{ site.description | escape }}</p>
+  {% assign notes = site.notes | sort_natural: 'title' %}
+  {% if notes.size > 0 %}
+    <ul class="note-list">
+      {% for note in notes %}
+        <li>
+          <h2><a href="{{ note.url | relative_url }}">{{ note.title | escape }}</a></h2>
+          {% if note.summary %}<p>{{ note.summary | escape }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Create a note to start your library.</p>
+  {% endif %}
+</section>
