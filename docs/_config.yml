@@ -1,8 +1,8 @@
 title: Research Notes
 description: Paper summaries, implementation details, and open questions.
 url: https://yashkhairnar.github.io
-baseurl: /papers
-repo_url: https://github.com/YashKhairnar/papers
+baseurl: /open-paper-lab
+repo_url: https://github.com/YashKhairnar/open-paper-lab
 repo_branch: main
 markdown: kramdown
 
