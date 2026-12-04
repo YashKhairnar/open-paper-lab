@@ -7,10 +7,7 @@ layout: default
     {% include note-list.html compact=true %}
   </nav>
   <article class="note">
-    <div class="heading-row">
-      <h1>{{ page.title | escape }}</h1>
-      <a class="note-edit" href="{{ site.repo_url }}/edit/{{ site.repo_branch }}/docs/{{ page.path | uri_escape }}">Edit on GitHub</a>
-    </div>
+    <h1>{{ page.title | escape }}</h1>
     {% if page.summary %}<p class="intro">{{ page.summary | escape }}</p>{% endif %}
     <div class="prose">
       {{ content }}
