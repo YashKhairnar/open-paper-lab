@@ -1,24 +1,34 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   font-family: system-ui, sans-serif;
-  color: #182c28;
-  background: #fff;
+  color: light-dark(#182c28, #e1ebe6);
+  background: var(--page);
   line-height: 1.65;
-  --link: #205c4c;
-  --muted: #48615a;
-  --border: #dce5e0;
-  --active: #eaf3ee;
+  --page: light-dark(#fff, #121a17);
+  --surface: light-dark(#fff, #1a2621);
+  --link: light-dark(#205c4c, #a3ddc3);
+  --muted: light-dark(#48615a, #a9c0b5);
+  --border: light-dark(#dce5e0, #3b5147);
+  --active: light-dark(#eaf3ee, #283c32);
+  --inline-code: light-dark(#e3eee9, #26382f);
+  --focus: light-dark(#a64e26, #ffc29e);
 }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
 a { color: var(--link); text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 0.14em; }
-a:focus-visible { outline: 3px solid #a64e26; outline-offset: 4px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 
 .wrap { width: min(58rem, calc(100% - 2.5rem)); margin-inline: auto; }
 .site-header { border-bottom: 1px solid var(--border); }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; justify-content: space-between; padding-block: 1rem; }
+.topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.theme-toggle { min-height: 2.75rem; padding: 0.35rem 0.75rem; border: 1px solid var(--muted); border-radius: 0.4rem; background: var(--surface); color: inherit; font: inherit; }
+.theme-toggle:hover, .theme-toggle[aria-pressed="true"] { background: var(--active); }
 .brand { color: inherit; font-weight: 700; text-decoration: none; }
 
 .library { max-width: 46rem; margin-inline: auto; padding-block: clamp(2rem, 6vw, 3.75rem); }
@@ -41,8 +51,8 @@ h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(2.15rem, 6vw, 3.5r
 .note h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
 .prose { max-width: 72ch; margin-top: 2rem; overflow-wrap: anywhere; }
 .prose img { max-width: 100%; height: auto; }
-.prose pre { overflow: auto; padding: 1rem; border: 1px solid var(--border); border-radius: 0.4rem; background: #fff; }
-.prose :not(pre) > code { padding: 0.1em 0.25em; background: #e3eee9; }
+.prose pre { overflow: auto; padding: 1rem; border: 1px solid var(--border); border-radius: 0.4rem; background: var(--surface); }
+.prose :not(pre) > code { padding: 0.1em 0.25em; background: var(--inline-code); }
 .prose blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--border); color: var(--muted); }
 .prose table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .prose th, .prose td { padding: 0.4rem 0.65rem; border: 1px solid var(--border); }
@@ -51,7 +61,7 @@ h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(2.15rem, 6vw, 3.5r
 .note-toc ol { margin: 0.35rem 0 0; padding-inline-start: 1.4rem; }
 .prose mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 0.25em; }
 .paper-figure { margin: 1.5rem 0; text-align: center; }
-.paper-figure img { display: block; margin-inline: auto; }
+.paper-figure img { display: block; margin-inline: auto; background: #fff; border-radius: 0.35rem; }
 .paper-figure figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
 
 .attention-steps { margin-block: 1.25rem; padding: clamp(0.75rem, 3vw, 1.25rem); border: 1px solid var(--border); border-radius: 0.4rem; }
@@ -59,8 +69,8 @@ h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(2.15rem, 6vw, 3.5r
 .attention-controls, .attention-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .attention-controls { justify-content: space-between; margin-bottom: 1rem; }
 .attention-controls output { color: var(--muted); font-size: 0.9rem; }
-.attention-buttons button { min-height: 2.75rem; padding: 0.35rem 0.75rem; border: 1px solid var(--link); border-radius: 0.3rem; background: white; color: var(--link); font: inherit; }
-.attention-buttons button:focus-visible { outline: 3px solid #a64e26; outline-offset: 2px; }
+.attention-buttons button { min-height: 2.75rem; padding: 0.35rem 0.75rem; border: 1px solid var(--link); border-radius: 0.3rem; background: var(--surface); color: var(--link); font: inherit; }
+.attention-buttons button:focus-visible { outline-offset: 2px; }
 .attention-buttons button[aria-disabled="true"] { border-color: var(--border); color: var(--muted); }
 .attention-step + .attention-step { margin-top: 1.25rem; }
 .attention-step[hidden] + .attention-step { margin-top: 0; }
