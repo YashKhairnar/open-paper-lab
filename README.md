@@ -1,39 +1,30 @@
-<div align="center">
+# Open Paper Lab
 
-# Research & Experiments
+My notes on machine learning papers, with code and experiments that put their ideas into practice. [Curated reading list](https://docs.google.com/spreadsheets/d/1eW0FaQCaDBMA0EdtxEmThL5QZTU4R348UXWxSnchXX8/edit?usp=sharing)
 
-A centralized hub for exploring foundational AI, ML research papers and hands-on implementations. 
-I am following a curated list of [papers](https://docs.google.com/spreadsheets/d/1eW0FaQCaDBMA0EdtxEmThL5QZTU4R348UXWxSnchXX8/edit?usp=sharing)
-, which I think are important to grow my understanding of this field. 
----
-
-</div>
-
-## Research Notes
+## Research notes
 
 [Read the notes on GitHub Pages](https://yashkhairnar.github.io/open-paper-lab/).
 
 To publish a note, add a Markdown file under `docs/_notes/` with `title` and an optional `summary` in the YAML front matter. GitHub Pages publishes it when the commit reaches `main`.
 
-## 🚀 Projects & Implementations
-*Code, notebooks, and full implementations for various research topics.*
+## Implementations and experiments
 
-- 🧠 **[Attention is all you need](./Attention%20is%20all%20you%20need)**: Deep dive into Transformer architecture with positional encoding implementation.
-- 🛠️ **[GSOC_tasks](./GSOC_tasks)**: Collection of tasks for GSoC, including Graph Neural Networks (GNN) and Variational Autoencoders (VAE).
-- 📉 **[LoRA](./LoRA)**: Implementation and experimentation with Low-Rank Adaptation for large model fine-tuning.
-- 🌐 **[Neural Machine Translation](./Neural%20Machine%20Translation)**: A complete NMT system featuring an interactive app, model training scripts, and detailed notebooks.
-- ☕ **[Quantifying Complexity](./Quantifying%20the%20Rise%20and%20Fall%20of%20Complexity%20in%20Closed%20Systems:%20The%20Coffee%20Automaton)**: Analysis of the Coffee Automaton, tracking the rise and fall of complexity in closed systems.
-- 🔄 **[RNN_LSTM](./RNN_LSTM)**: Implementations of Vanilla RNNs and LSTMs for sequence modeling and prediction.
-- 🖼️ **[simCLR](./simCLR)**: Contrastive learning framework for visual representations, including training loops and model architectures.
+| Project | What's inside |
+| --- | --- |
+| [Attention Is All You Need](./Attention%20is%20all%20you%20need/) | An implementation and visualization of sinusoidal positional encoding. |
+| [LoRA](./LoRA/) | GPT-2 fine-tuning for sentiment-conditioned text generation on IMDb reviews. |
+| [Neural machine translation](./Neural%20Machine%20Translation/) | An English-to-Marathi sequence-to-sequence model with additive attention, training notebooks, and an interactive demo. |
+| [RNN vs. LSTM](./RNN_LSTM/) | Speech Commands experiments comparing vanilla RNNs, layer-normalized RNNs, and LSTMs. |
+| [SimCLR](./simCLR/) | Contrastive learning on CIFAR-10 with a ResNet-18 encoder and visualizations of the learned representations. |
+| [The Coffee Automaton](./Quantifying%20the%20Rise%20and%20Fall%20of%20Complexity%20in%20Closed%20Systems%3A%20The%20Coffee%20Automaton/) | A simulation that tracks how complexity changes as the system evolves. |
+| [GSoC experiments](./GSOC_tasks/) | [Graph neural networks for quark–gluon jet classification](./GSOC_tasks/GNN/) and [variational autoencoders for jet calorimetry reconstruction](./GSOC_tasks/VAE/). |
 
----
+## Papers in this repo
 
-## 📚 Research Papers & Theory
-*Theoretical research papers and study materials (PDFs).*
-
-- 📖 [Grokking](./Grokking)
-- 📖 [Keeping the NN simple](./Keeping%20the%20NN%20simple%20by%20minimizing%20the%20description%20length%20of%20the%20weights)
-- 📖 [Neural Turing Machines](./Neural%20Turing%20Machines)
-- 📖 [Pointer Networks](./Pointer%20Networks)
-- 📖 [Scaling Laws](./Scaling%20Laws)
-- 📖 [To Read](./To%20Read)
+- [Grokking](./Grokking/2201.02177v1.pdf)
+- [Keeping the Neural Networks Simple by Minimizing the Description Length of the Weights](./Keeping%20the%20NN%20simple%20by%20minimizing%20the%20description%20length%20of%20the%20weights/colt93.pdf)
+- [Neural Turing Machines](./Neural%20Turing%20Machines/1410.5401v2.pdf)
+- [Pointer Networks](./Pointer%20Networks/1506.03134v2-2.pdf)
+- [Scaling Laws for Neural Language Models](./Scaling%20Laws/2001.08361v1.pdf)
+- [Training Compute-Optimal Large Language Models](./Scaling%20Laws/2203.15556v1.pdf)

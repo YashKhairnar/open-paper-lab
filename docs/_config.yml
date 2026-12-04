@@ -4,6 +4,8 @@ url: https://yashkhairnar.github.io
 baseurl: /open-paper-lab
 repo_url: https://github.com/YashKhairnar/open-paper-lab
 markdown: kramdown
+kramdown:
+  toc_levels: 2..2
 
 collections:
   notes:

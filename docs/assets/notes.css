@@ -46,6 +46,34 @@ h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(2.15rem, 6vw, 3.5r
 .prose blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--border); color: var(--muted); }
 .prose table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .prose th, .prose td { padding: 0.4rem 0.65rem; border: 1px solid var(--border); }
+.note-toc { margin-block: 1.5rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--border); }
+.note-toc p { margin: 0; }
+.note-toc ol { margin: 0.35rem 0 0; padding-inline-start: 1.4rem; }
+.prose mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 0.25em; }
+.paper-figure { margin: 1.5rem 0; text-align: center; }
+.paper-figure img { display: block; margin-inline: auto; }
+.paper-figure figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
+
+.attention-steps { margin-block: 1.25rem; padding: clamp(0.75rem, 3vw, 1.25rem); border: 1px solid var(--border); border-radius: 0.4rem; }
+.attention-steps [hidden] { display: none; }
+.attention-controls, .attention-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.attention-controls { justify-content: space-between; margin-bottom: 1rem; }
+.attention-controls output { color: var(--muted); font-size: 0.9rem; }
+.attention-buttons button { min-height: 2.75rem; padding: 0.35rem 0.75rem; border: 1px solid var(--link); border-radius: 0.3rem; background: white; color: var(--link); font: inherit; }
+.attention-buttons button:focus-visible { outline: 3px solid #a64e26; outline-offset: 2px; }
+.attention-buttons button[aria-disabled="true"] { border-color: var(--border); color: var(--muted); }
+.attention-step + .attention-step { margin-top: 1.25rem; }
+.attention-step[hidden] + .attention-step { margin-top: 0; }
+.attention-step h4 { margin: 0; font-size: 1.1rem; }
+.attention-step p { margin: 0.5rem 0 0; }
+.attention-rows { display: grid; gap: 0.45rem; list-style: none; padding: 0; margin: 0.85rem 0 0; }
+.attention-rows li { display: grid; grid-template-columns: 3rem repeat(2, minmax(0, 1fr)); align-items: center; gap: 0.5rem; }
+.attention-calculations li { grid-template-columns: 3rem minmax(0, 1fr); }
+.attention-weights li { grid-template-columns: 3rem minmax(0, 1fr) auto; }
+.attention-rows code, .attention-result code { width: fit-content; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.attention-track { height: 0.65rem; border-radius: 1rem; background: var(--active); }
+.attention-track span { display: block; height: 100%; border-radius: inherit; background: var(--link); transform-origin: left; }
+.attention-step .attention-result { margin-top: 0.9rem; }
 
 @media (max-width: 42rem) {
   .reader { grid-template-columns: minmax(0, 1fr); gap: 1rem; }

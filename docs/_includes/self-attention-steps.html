@@ -1,0 +1,51 @@
+<div class="attention-steps" data-attention-steps>
+  <div class="attention-controls" data-attention-controls hidden>
+    <output aria-live="polite" aria-atomic="true" data-attention-status></output>
+    <div class="attention-buttons" role="group" aria-label="Self-attention steps">
+      <button type="button" data-attention-back aria-disabled="true">Back</button>
+      <button type="button" data-attention-next>Next</button>
+    </div>
+  </div>
+
+  <section class="attention-step" data-attention-step>
+    <h4>Start with Q, K, and V</h4>
+    <p>The query for <strong>bank</strong> is <code>[1, 1]</code>. Each token has its own key and value.</p>
+    <ul class="attention-rows">
+      <li><strong>the</strong><code>K [0, 0]</code><code>V [1, 1]</code></li>
+      <li><strong>bank</strong><code>K [1, 0]</code><code>V [1, 0]</code></li>
+      <li><strong>lends</strong><code>K [1, 1]</code><code>V [0, 2]</code></li>
+    </ul>
+  </section>
+
+  <section class="attention-step" data-attention-step>
+    <h4>Score each key</h4>
+    <p>Dot <code>[1, 1]</code> with each key, then divide by <code>√2</code> because each key has two features.</p>
+    <ul class="attention-rows attention-calculations">
+      <li><strong>the</strong><code>0 / √2 = 0.000</code></li>
+      <li><strong>bank</strong><code>1 / √2 ≈ 0.707</code></li>
+      <li><strong>lends</strong><code>2 / √2 ≈ 1.414</code></li>
+    </ul>
+  </section>
+
+  <section class="attention-step" data-attention-step>
+    <h4>Turn scores into weights</h4>
+    <p>Softmax takes the exponential of each scaled score and divides it by the sum of all three exponentials. The weights sum to 1.</p>
+    <ul class="attention-rows attention-weights">
+      <li><strong>the</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 14%"></span></span><code>0.140</code></li>
+      <li><strong>bank</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 28.4%"></span></span><code>0.284</code></li>
+      <li><strong>lends</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 57.6%"></span></span><code>0.576</code></li>
+    </ul>
+  </section>
+
+  <section class="attention-step" data-attention-step>
+    <h4>Mix the values</h4>
+    <p>Multiply each value vector by its weight, then add the vectors component by component.</p>
+    <ul class="attention-rows attention-calculations">
+      <li><strong>the</strong><code>0.140 × [1, 1]</code></li>
+      <li><strong>bank</strong><code>0.284 × [1, 0]</code></li>
+      <li><strong>lends</strong><code>0.576 × [0, 2]</code></li>
+    </ul>
+    <p class="attention-result"><strong>Output for bank</strong> <code>≈ [0.424, 1.292]</code></p>
+  </section>
+</div>
+<script src="{{ '/assets/self-attention-steps.js' | relative_url }}" defer></script>
