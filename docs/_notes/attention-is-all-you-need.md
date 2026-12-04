@@ -100,7 +100,7 @@ The shape check tells you which axis receives softmax and what survives the mult
 | $$S,A$$ | $$n_q\times n_k$$ | One row of scores or weights per query |
 | $$O$$ | $$n_q\times d_v$$ | One new value vector per query |
 
-Softmax runs across the **key axis**. Each row sums to one, so before any dropout a head’s output for one query is a convex combination of the available values. Subtracting the largest finite logit in each row before exponentiating gives the same weights and prevents overflow. A row with every position masked needs explicit handling, since softmax on all negative infinities is undefined. [Transformer paper, §3.2.1](https://arxiv.org/html/1706.03762#S3.SS2.SSS1) · [Nick Higham on stable softmax](https://nhigham.com/2021/01/12/what-is-the-softmax-function/)
+Softmax runs across the **key axis**. Each row sums to one and contains no negative weights. Therefore, before any dropout, one query’s output is a weighted average of the available values. Mathematicians call this a **convex combination**. Subtracting the largest finite logit in each row before exponentiating gives the same weights and prevents overflow. A row with every position masked needs explicit handling, since softmax on all negative infinities is undefined. [Transformer paper, §3.2.1](https://arxiv.org/html/1706.03762#S3.SS2.SSS1) · [Nick Higham on stable softmax](https://nhigham.com/2021/01/12/what-is-the-softmax-function/)
 
 ### Why divide by the square root of the key width?
 
@@ -139,6 +139,73 @@ o_{\text{bank},2}&\approx 0.140(1)+0.284(0)+0.576(2)=1.292.
 $$
 
 *Lends* dominates the second output coordinate because it has both the largest attention weight and a large second value component. Attention is linear in $$V$$ **for fixed** $$A$$. The full self-attention operation is nonlinear in $$X$$ because changing $$X$$ can change the weights as well as the values.
+
+### Calculate the complete attention matrix
+
+The animation follows only the query from *bank*. A real self-attention head processes a query from every position at once. Extend the same illustrative example with
+
+$$
+Q=
+\begin{bmatrix}
+0&1\\
+1&1\\
+1&0
+\end{bmatrix},\qquad
+K=
+\begin{bmatrix}
+0&0\\
+1&0\\
+1&1
+\end{bmatrix},\qquad
+V=
+\begin{bmatrix}
+1&1\\
+1&0\\
+0&2
+\end{bmatrix}.
+$$
+
+Rows correspond, in order, to *the*, *bank*, and *lends*. Multiplying every query by every key gives the full score matrix. Because $$d_k=2$$, divide every entry by $$\sqrt 2$$.
+
+$$
+\frac{QK^\top}{\sqrt 2}
+=\frac{1}{\sqrt 2}
+\begin{bmatrix}
+0&0&1\\
+0&1&2\\
+0&1&1
+\end{bmatrix}
+\approx
+\begin{bmatrix}
+0&0&0.707\\
+0&0.707&1.414\\
+0&0.707&0.707
+\end{bmatrix}.
+$$
+
+Softmax is applied to each row separately—not to each column and not to the whole matrix. The resulting attention matrix is approximately
+
+$$
+A\approx
+\begin{bmatrix}
+0.248&0.248&0.503\\
+0.140&0.284&0.576\\
+0.198&0.401&0.401
+\end{bmatrix}.
+$$
+
+Each row now sums to one. The first output row uses only the first weight row, the second uses only the second, and so on. The final multiplication mixes the value rows:
+
+$$
+O=AV\approx
+\begin{bmatrix}
+0.497&1.255\\
+0.424&1.292\\
+0.599&1.000
+\end{bmatrix}.
+$$
+
+This is an original worked example. It exposes two common implementation mistakes: normalizing along the query axis instead of the key axis, and accidentally multiplying by $$K$$ rather than $$V$$ after softmax. Compare the row-by-row arithmetic with the batched formulation in [Raschka’s chapter 3 notebook](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/01_main-chapter-code/ch03.ipynb).
 
 ## Multi-head attention
 
@@ -195,7 +262,7 @@ Google’s release post compares translation examples where *it* refers to the a
 
 ### Why the attention rule needs an order signal
 
-Unmasked self-attention without positional information is permutation equivariant. If $$P$$ permutes the input rows, it permutes $$Q,K,V$$ together. The score matrix becomes $$PSP^\top$$, and row-wise softmax becomes $$PAP^\top$$. Multiplying by $$PV$$ gives $$PAV$$. The output is the same computation in a different row order. A causal mask introduces a directional constraint in the decoder, and the original model supplies explicit positional vectors to both stacks. [Transformer paper, §3.5](https://arxiv.org/html/1706.03762#S3.SS5)
+Without positional information, unmasked self-attention cannot tell whether the input rows were reordered: the same calculation simply follows each token to its new row. The precise term is **permutation equivariant**. If $$P$$ permutes the input rows, it permutes $$Q,K,V$$ together. The score matrix becomes $$PSP^\top$$, and row-wise softmax becomes $$PAP^\top$$. Multiplying by $$PV$$ gives $$PAV$$. The output is the same computation in a different row order. A causal mask introduces a directional constraint in the decoder, and the original model supplies explicit positional vectors to both stacks. [Transformer paper, §3.5](https://arxiv.org/html/1706.03762#S3.SS5)
 
 The Stanford notes give a way to see the same symmetry in one softmax row. Hold the query token fixed and reorder its context. Each key still has the same score, and the denominator just adds the same exponentials in a different order. The weights follow their tokens as those tokens move. Positional information breaks this symmetry by changing the vectors used to compute the scores. [Stanford CS224N, pp. 5–7](https://web.stanford.edu/class/cs224n/readings/cs224n-self-attention-transformers-2023_draft.pdf#page=5)
 
@@ -253,6 +320,25 @@ The authors found learned positions performed similarly on their development set
   <figcaption>The original encoder–decoder architecture. Vaswani et al., <a href="https://arxiv.org/html/1706.03762#S3.F1">Figure 1</a>. Read from the bottom up.</figcaption>
 </figure>
 
+### Base and big configurations
+
+The architecture diagram describes a family of models. These are the two configurations reported in the paper. Values omitted from the paper’s “big” row inherit the previously stated design, such as $$d_k=d_v=d_{\text{model}}/h=64$$ and label smoothing of 0.1.
+
+| Setting | Base | Big | Why it matters |
+| --- | ---: | ---: | --- |
+| Encoder and decoder layers, $$N$$ | 6 + 6 | 6 + 6 | Depth is unchanged; “big” is mainly wider |
+| Model width, $$d_{\text{model}}$$ | 512 | 1024 | Width of every residual-stream token vector |
+| FFN hidden width, $$d_{\text{ff}}$$ | 2048 | 4096 | Four times the model width in both versions |
+| Attention heads, $$h$$ | 8 | 16 | Keeps each head at 64 key/value features |
+| $$d_k=d_v$$ per head | 64 | 64 | Head width does not increase in the big model |
+| Residual dropout | 0.1 | 0.3 | The English–French big model instead used 0.1 |
+| Label smoothing, $$\epsilon_{ls}$$ | 0.1 | 0.1 | Same smoothing strength |
+| Training steps | 100,000 | 300,000 | Big also uses slower steps |
+| Parameters | 65 million | 213 million | Reported for English–German |
+| Eight-P100 training time | about 12 hours | about 3.5 days | Hardware- and implementation-specific |
+
+Both use post-norm blocks, sinusoidal positions, ReLU FFNs, Adam, and 4,000 warmup steps. The big configuration does not simply add more heads: it doubles the residual and FFN widths and trains three times as many steps. [Transformer paper, §§5.2–5.4 and Table 3](https://arxiv.org/html/1706.03762#S5)
+
 ### The three kinds of attention
 
 | Sublayer | Query input | Key and value input | Score shape per head |
@@ -262,6 +348,59 @@ The authors found learned positions performed similarly on their development set
 | Decoder cross-attention | Decoder states after masked self-attention | Final encoder output | $$m\times n$$ |
 
 Encoder self-attention reads all valid source keys. Decoder self-attention reads valid target keys up to and including the query position. Cross-attention reads valid source keys for each target query. Every decoder layer reads the same encoder output, with its own learned key and value projections. This is where a target position can align to source tokens regardless of the source and target lengths.
+
+### Work through cross-attention
+
+Cross-attention uses the same equation as self-attention; only the origins of the matrices change. Suppose an encoder has produced three source rows for *le chat dort*, while a decoder layer currently has two target-side rows. For one illustrative head, let
+
+$$
+Q_{\mathrm{tgt}}=
+\begin{bmatrix}
+1&0\\
+1&1
+\end{bmatrix},\qquad
+K_{\mathrm{src}}=
+\begin{bmatrix}
+1&0\\
+1&1\\
+0&1
+\end{bmatrix},\qquad
+V_{\mathrm{src}}=
+\begin{bmatrix}
+1&0\\
+0&2\\
+1&1
+\end{bmatrix}.
+$$
+
+The two target queries score all three source positions, so the score and weight matrices are rectangular:
+
+$$
+\frac{Q_{\mathrm{tgt}}K_{\mathrm{src}}^\top}{\sqrt 2}
+=\frac{1}{\sqrt 2}
+\begin{bmatrix}
+1&1&0\\
+1&2&1
+\end{bmatrix},\qquad
+A\approx
+\begin{bmatrix}
+0.401&0.401&0.198\\
+0.248&0.503&0.248
+\end{bmatrix}.
+$$
+
+Multiplying by the source values produces **two** output rows, because output length follows the query sequence:
+
+$$
+O=AV_{\mathrm{src}}
+\approx
+\begin{bmatrix}
+0.599&1.000\\
+0.497&1.255
+\end{bmatrix}.
+$$
+
+There is no causal mask over the source: at each target position, the decoder may use all non-padding encoder positions. The decoder’s earlier masked self-attention has already prevented the target query from containing future target information. This is an original worked example; TensorFlow’s official tutorial confirms the same invariant in code: the target is the query, the encoder context supplies keys and values, and the output length equals the target-query length. [TensorFlow Transformer tutorial, cross-attention](https://www.tensorflow.org/text/tutorials/transformer#the_cross_attention_layer)
 
 The mask is added before softmax. For a target self-attention row indexed by $$i$$ and key indexed by $$j$$,
 
@@ -372,6 +511,16 @@ For a target *We are friends*, the decoder input is shifted right by one place. 
 
 This is **teacher forcing**. Every target prefix comes from the known reference, so the training program can score all rows in one decoder pass. The shift places the answer for a row in a later input position. The causal mask prevents the row from reading that input. Both are necessary: if the labels were unshifted, the visible diagonal would expose the current answer. Cross-attention can still read the entire source because the source is known at both training and inference.
 
+Training and inference therefore expose the decoder to different prefixes:
+
+| Stage | Prefix used to predict the next token | Can positions run together? |
+| --- | --- | --- |
+| Training | Gold reference tokens | Yes, with a causal mask |
+| Inference, first step | BOS | Only the current step is new |
+| Inference, later steps | The model’s own earlier choices | No; each new choice extends the next prefix |
+
+This mismatch is often called **exposure bias**: training conditions on correct histories, but generation must continue after its own mistakes. It is not unique to Transformers, and the original paper does not propose a special solution for it. Ranzato and colleagues describe how the discrepancy can let errors accumulate in sequence generation. [Ranzato et al., Sequence Level Training with Recurrent Neural Networks](https://arxiv.org/abs/1511.06732)
+
 With unsmoothed targets, the token-level objective is the negative log-likelihood, averaged over non-padding targets. If $$\mathcal I$$ is the set of valid label positions,
 
 $$
@@ -466,6 +615,8 @@ The paper’s Table 1 compares the main position-mixing operation. Its sequentia
 
 Dense self-attention trades square growth in the number of token pairs for a one-hop connection between any two source positions. Restricting the neighborhood reduces work per layer, while information from distant positions may need more layers to travel. Sequence length, width, kernel implementation, and hardware all affect wall-clock time. [Transformer paper, §4 and Table 1](https://arxiv.org/html/1706.03762#S4)
 
+The comparison is not “attention is always cheaper.” Comparing only the position-mixing terms, $$n^2d<nd^2$$ precisely when $$n<d$$. That was a favorable regime for the paper’s sentence-level subword sequences with $$d=512$$ or $$1024$$. For long inputs, $$n^2$$ eventually dominates. “Sequential operations” also means dependencies **inside one layer**, not decoder generation: autoregressive inference still emits tokens one after another. The maximum-path column measures how many computational hops information may traverse between positions; it is a structural argument, not a guarantee that every dependency will be learned.
+
 FlashAttention shows why counting multiplications tells only part of the performance story. Its kernel reads blocks of queries, keys, and values, maintains the row maximum and softmax normalization as it processes each block, and updates the partial weighted sum. When a later block raises the maximum, it rescales the earlier sum into the new scale. This computes the same dense attention in exact arithmetic while avoiding writing the full score matrix to high-bandwidth memory. The number of query–key pairs is still quadratic. [Dao et al., FlashAttention](https://proceedings.neurips.cc/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract.html)
 
 ## What the experiments established
@@ -484,9 +635,45 @@ $$
 
 BLEU is typically reported on a 0–100 scale. Per-token perplexity $$\exp(\mathcal L_{\mathrm{NLL}})$$ measures the probability assigned to held-out reference tokens. Comparing perplexities requires the same tokenization and evaluation convention. [Original BLEU paper](https://aclanthology.org/P02-1040/) · [Transformer paper, Table 3](https://arxiv.org/html/1706.03762#S6.SS2)
 
-**Ablations.** These were measured on English–German **newstest2013**, the development set. The base configuration scored 25.8 BLEU. With total head width held fixed, one head gave 24.9, four gave 25.5, sixteen gave 25.8, and thirty-two gave 25.4. Narrowing the keys at fixed head count also hurt in the reported runs. Removing dropout gave 24.6. Learned positions gave 25.7 versus 25.8 for sinusoids. These measurements motivate the design and show that head count and per-head dimensionality trade off. They reflect the reported training setup. [Transformer paper, §6.2 and Table 3](https://arxiv.org/html/1706.03762#S6.SS2)
+**Ablations.** These were measured on English–German **newstest2013**, the development set, without checkpoint averaging. The table below separates what changed from what can reasonably be concluded.
+
+| Change from the 25.8-BLEU base model | Dev BLEU | What this experiment says—and does not say |
+| --- | ---: | --- |
+| 1 head, $$d_k=d_v=512$$ | 24.9 | One wide routing pattern was worse than several narrower ones at similar attention cost |
+| 4 heads, $$d_k=d_v=128$$ | 25.5 | Some benefit appears before eight heads |
+| 16 heads, $$d_k=d_v=32$$ | 25.8 | Matched base; eight heads was not a unique optimum |
+| 32 heads, $$d_k=d_v=16$$ | 25.4 | More heads can make each head too narrow; head count alone is not a monotonic quality knob |
+| Reduce only $$d_k$$ to 16 | 25.1 | A small compatibility space hurt more than base, even though values retained their width |
+| Reduce only $$d_k$$ to 32 | 25.4 | The less severe reduction hurt less, supporting the same pattern |
+| 2 layers per stack | 23.7 | This shallow model underfit relative to base in the reported budget |
+| 4 layers per stack | 25.3 | Most, but not all, base performance returned |
+| 8 layers per stack | 25.5 | Extra depth alone did not beat base under this setup |
+| $$d_{\text{model}}=256$$ | 24.5 | A narrower residual stream reduced both capacity and parameters |
+| $$d_{\text{model}}=1024$$ | 26.0 | A wider model improved BLEU, at 168M parameters |
+| $$d_{\text{ff}}=1024$$ | 25.4 | Shrinking the token-wise feature mixer hurt |
+| $$d_{\text{ff}}=4096$$ | 26.2 | Expanding it gave the best BLEU among the listed single changes |
+| No dropout | 24.6 | The large drop supports dropout as important regularization here |
+| Dropout 0.2 | 25.5 | More than base’s 0.1 was slightly worse, so “more regularization” was not automatically better |
+| No label smoothing | 25.3 | Perplexity improved to 4.67 while BLEU worsened: likelihood confidence and sequence quality can disagree |
+| Label smoothing 0.2 | 25.7 | Stronger smoothing nearly matched base BLEU but worsened perplexity to 5.47 |
+| Learned instead of sinusoidal positions | 25.7 | Nearly tied base; this experiment does not establish a universal winner |
+
+Each row is a limited controlled comparison, not a law about all Transformers. Several changes also alter parameter count, and the table does not report repeated runs or uncertainty intervals. The safest reading is directional: multiple heads help relative to one in this setup; extremely narrow key spaces hurt; capacity and regularization matter; and learned and sinusoidal positions were effectively tied on this development evaluation. [Transformer paper, §6.2 and Table 3](https://arxiv.org/html/1706.03762#S6.SS2)
 
 **Constituency parsing.** The authors trained a four-layer, 1024-wide Transformer to generate structured parse sequences. On WSJ Section 23 it achieved 91.3 F1 with WSJ-only training and 92.7 with additional semi-supervised data. The experiment tested whether the encoder–decoder could learn an output structure substantially different from translation. [Transformer paper, §6.3 and Table 4](https://arxiv.org/html/1706.03762#S6.SS3)
+
+## What the original Transformer does not solve
+
+The 2017 results established a strong architecture for sequence transduction, not a solution to every sequence-modeling problem.
+
+- **Dense attention is quadratic in sequence length.** Every query–key pair creates an $$n\times n$$ score pattern. The paper itself proposed investigating restricted attention for larger inputs; later kernels such as FlashAttention reduce memory traffic without removing the number of pairs.
+- **Generation remains sequential.** Training can score known target prefixes in parallel, but at inference the model must choose token $$t$$ before it knows the prefix for token $$t+1$$. KV caching removes repeated work but not this dependency.
+- **Teacher forcing creates a train–test mismatch.** The model trains on correct previous target tokens and generates from its own previous choices. An early mistake can change every later prefix.
+- **A visible attention weight is not a complete causal explanation.** It shows how one head mixes value vectors for one layer and input. Residual paths, other heads, value/output projections, FFNs, and later layers also affect the prediction. Later experiments found that very different attention distributions can sometimes yield similar predictions, so a heat map is evidence about internal routing, not a standalone explanation. [Jain and Wallace, Attention is not Explanation](https://aclanthology.org/N19-1357/)
+- **Sinusoidal positions permit, but do not guarantee, length extrapolation.** The formula can generate vectors beyond training lengths; the learned projections and attention patterns were still fitted on the training distribution.
+- **The paper’s evidence is task- and era-specific.** Its central experiments are supervised machine translation and constituency parsing. Modern decoder-only language models, pretraining at scale, rotary or relative positions, pre-norm blocks, gated FFNs, and sparse or grouped attention are later developments, not parts of this model.
+
+These limits do not negate the paper’s contribution. They mark the boundary between what the equations provide, what the 2017 experiments demonstrated, and what later Transformer variants changed.
 
 ## Further reading
 
@@ -529,3 +716,5 @@ BLEU is typically reported on a 0–100 scale. Per-token perplexity $$\exp(\math
 - **Go deeper on what an attention head learns.** This interpretability analysis separates the query–key circuit that decides where to read from the output–value circuit that decides what information gets written. [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
 - **Trace KV caching at inference.** The implementation guide explains which tensors are reused as each generated token extends the prefix. [Hugging Face, How caching works](https://huggingface.co/docs/transformers/main/cache_explanation)
 - **See how exact attention can use less GPU memory traffic.** Dao and colleagues show how tiling and blockwise softmax compute the same attention operation while avoiding materializing the full score matrix in high-bandwidth memory. [FlashAttention](https://proceedings.neurips.cc/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract.html)
+- **Treat attention maps as diagnostics, not complete explanations.** Jain and Wallace test whether attention weights track other importance measures and whether alternative weights can preserve predictions. [Attention is not Explanation](https://aclanthology.org/N19-1357/)
+- **Understand the teacher-forcing mismatch.** Ranzato and colleagues explain why training on gold histories differs from generating from a model’s own predictions and study sequence-level training. [Sequence Level Training with Recurrent Neural Networks](https://arxiv.org/abs/1511.06732)
