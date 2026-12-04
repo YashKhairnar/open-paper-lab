@@ -1,0 +1,17 @@
+{% assign notes = site.notes | sort_natural: 'title' %}
+{% if notes.size > 0 %}
+  <ul class="note-list">
+    {% for note in notes %}
+      <li>
+        {% if include.compact %}
+          <a href="{{ note.url | relative_url }}"{% if note.url == page.url %} aria-current="page"{% endif %}>{{ note.title | escape }}</a>
+        {% else %}
+          <h2><a href="{{ note.url | relative_url }}">{{ note.title | escape }}</a></h2>
+          {% if note.summary %}<p>{{ note.summary | escape }}</p>{% endif %}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>Create a note to start your library.</p>
+{% endif %}
