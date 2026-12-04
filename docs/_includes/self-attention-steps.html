@@ -1,3 +1,97 @@
+<style>
+  .attention-steps {
+    margin-block: 1.5rem;
+    padding: 1.1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.4rem;
+  }
+  .attention-steps [hidden] {
+    display: none;
+  }
+  .attention-controls,
+  .attention-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .attention-controls {
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .attention-controls output {
+    color: var(--global-text-color-light);
+    font-size: 0.9rem;
+  }
+  .attention-buttons button {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--global-theme-color);
+    border-radius: 0.3rem;
+    background: var(--global-bg-color);
+    color: var(--global-theme-color);
+  }
+  .attention-buttons button[aria-disabled="true"] {
+    border-color: var(--global-divider-color);
+    color: var(--global-text-color-light);
+  }
+  .attention-step h4 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .attention-step p {
+    margin: 0.5rem 0 0;
+  }
+  .attention-rows {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .attention-rows li {
+    display: grid;
+    grid-template-columns: 3rem repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .attention-calculations li {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+  .attention-weights li {
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+  }
+  .attention-rows code,
+  .attention-result code {
+    width: fit-content;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .attention-track {
+    height: 0.65rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--global-theme-color) 12%, transparent);
+  }
+  .attention-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--global-theme-color);
+    transform-origin: left;
+  }
+  .attention-step .attention-result {
+    margin-top: 0.9rem;
+  }
+  @media (max-width: 36rem) {
+    .attention-rows li,
+    .attention-calculations li,
+    .attention-weights li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
 <div class="attention-steps" data-attention-steps>
   <div class="attention-controls" data-attention-controls hidden>
     <output aria-live="polite" aria-atomic="true" data-attention-status></output>
@@ -31,9 +125,18 @@
     <h4>Turn scores into weights</h4>
     <p>Softmax takes the exponential of each scaled score and divides it by the sum of all three exponentials. The weights sum to 1.</p>
     <ul class="attention-rows attention-weights">
-      <li><strong>the</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 14%"></span></span><code>0.140</code></li>
-      <li><strong>bank</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 28.4%"></span></span><code>0.284</code></li>
-      <li><strong>lends</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 57.6%"></span></span><code>0.576</code></li>
+      <li>
+        <strong>the</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 14%"></span></span
+        ><code>0.140</code>
+      </li>
+      <li>
+        <strong>bank</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 28.4%"></span></span
+        ><code>0.284</code>
+      </li>
+      <li>
+        <strong>lends</strong><span class="attention-track" aria-hidden="true"><span data-attention-fill style="inline-size: 57.6%"></span></span
+        ><code>0.576</code>
+      </li>
     </ul>
   </section>
 

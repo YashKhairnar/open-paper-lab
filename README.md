@@ -6,7 +6,11 @@ My notes on machine learning papers, with code and experiments that put their id
 
 [Read the notes on GitHub Pages](https://yashkhairnar.github.io/open-paper-lab/).
 
-To publish a note, add a Markdown file under `docs/_notes/` with `title` and an optional `summary` in the YAML front matter. GitHub Pages publishes it when the commit reaches `main`.
+The site uses [al-folio](https://github.com/alshedivat/al-folio) with automatic dark mode, search, mathematical typesetting, and a left-hand table of contents on every published note.
+
+To publish a note, add a Markdown file under `docs/_notes/` with `title`, `summary`, and `description` in the YAML front matter. Add `published: false` while a note is still a placeholder. The deployment workflow builds the site when the commit reaches `main`.
+
+Because al-folio uses custom Jekyll plugins, GitHub Pages must use the `gh-pages` branch produced by the `Deploy notes` workflow rather than building the `docs/` folder directly.
 
 ## Implementations and experiments
 

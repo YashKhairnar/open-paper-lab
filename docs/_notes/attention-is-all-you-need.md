@@ -1,17 +1,11 @@
 ---
 title: "Attention Is All You Need"
 summary: "A mathematical walkthrough of the 2017 Transformer, from token embeddings and attention scores to training and beam search."
+description: "A mathematical walkthrough of the 2017 Transformer, from token embeddings and attention scores to training and beam search."
 math: true
 ---
 
-*Vaswani et al., NeurIPS 2017.* These notes follow a sequence through the original encoder–decoder Transformer and derive the operations along the way. The running example is one attention head updating the token *bank* in *the bank lends*. [Read the original paper](https://arxiv.org/html/1706.03762)
-
-<nav class="note-toc" aria-label="Table of contents" markdown="1">
-**On this page**
-
-1. Contents
-{:toc}
-</nav>
+_Vaswani et al., NeurIPS 2017._ These notes follow a sequence through the original encoder–decoder Transformer and derive the operations along the way. The running example is one attention head updating the token _bank_ in _the bank lends_. [Read the original paper](https://arxiv.org/html/1706.03762)
 
 ## Why replace recurrence?
 
@@ -45,7 +39,7 @@ Attention also has a choice about **which positions to score**. Lilian Weng’s 
 
 ### Where Q, K, and V come from
 
-A token lookup is shared across occurrences. The same token ID for *bank* starts with the same learned vector in *river bank* and *bank loan*. Position and the other tokens can change its hidden state. In a self-attention layer, let $$X\in\mathbb{R}^{n\times d_{\text{model}}}$$ contain the current hidden vectors, one row per position. A head learns three projections.
+A token lookup is shared across occurrences. The same token ID for _bank_ starts with the same learned vector in _river bank_ and _bank loan_. Position and the other tokens can change its hidden state. In a self-attention layer, let $$X\in\mathbb{R}^{n\times d_{\text{model}}}$$ contain the current hidden vectors, one row per position. A head learns three projections.
 
 $$
 \begin{aligned}
@@ -57,7 +51,7 @@ $$
 
 For query position $$i$$, $$q_i$$ selects information. Each key $$k_j$$ describes the features on which position $$j$$ can be matched. Its value $$v_j$$ supplies the vector actually mixed into the output. Separate projections let the model choose one set of features for routing and another for the information it passes along. The same matrices apply at every position in the head. The vectors vary with the input, and the projection matrices learn from the translation loss. Later layers project hidden states from the preceding layer.
 
-Grant Sanderson’s *fluffy blue creature* example gives the two roles concrete meaning. The query from *creature* could give high scores to the keys from *fluffy* and *blue*. The values of those adjectives can then carry features about texture and color into the update. The query–key match determines the coefficient on each update. [3Blue1Brown, Attention in transformers](https://www.3blue1brown.com/lessons/attention/)
+Grant Sanderson’s _fluffy blue creature_ example gives the two roles concrete meaning. The query from _creature_ could give high scores to the keys from _fluffy_ and _blue_. The values of those adjectives can then carry features about texture and color into the update. The query–key match determines the coefficient on each update. [3Blue1Brown, Attention in transformers](https://www.3blue1brown.com/lessons/attention/)
 
 <figure class="paper-figure">
   <img src="{{ '/assets/alammar-query-key-value.png' | relative_url }}" alt="For each of the query, key, and value projections, the same two-row input matrix is multiplied by a separate learned weight matrix." width="390" loading="lazy">
@@ -92,13 +86,13 @@ $$
 
 The shape check tells you which axis receives softmax and what survives the multiplication.
 
-| Quantity | Shape | Meaning |
-| --- | --- | --- |
-| $$Q$$ | $$n_q\times d_k$$ | One row per position asking a question |
-| $$K$$ | $$n_k\times d_k$$ | One row per position that can be matched |
-| $$V$$ | $$n_k\times d_v$$ | One value row per key row |
-| $$S,A$$ | $$n_q\times n_k$$ | One row of scores or weights per query |
-| $$O$$ | $$n_q\times d_v$$ | One new value vector per query |
+| Quantity | Shape             | Meaning                                  |
+| -------- | ----------------- | ---------------------------------------- |
+| $$Q$$    | $$n_q\times d_k$$ | One row per position asking a question   |
+| $$K$$    | $$n_k\times d_k$$ | One row per position that can be matched |
+| $$V$$    | $$n_k\times d_v$$ | One value row per key row                |
+| $$S,A$$  | $$n_q\times n_k$$ | One row of scores or weights per query   |
+| $$O$$    | $$n_q\times d_v$$ | One new value vector per query           |
 
 Softmax runs across the **key axis**. Each row sums to one and contains no negative weights. Therefore, before any dropout, one query’s output is a weighted average of the available values. Mathematicians call this a **convex combination**. Subtracting the largest finite logit in each row before exponentiating gives the same weights and prevents overflow. A row with every position masked needs explicit handling, since softmax on all negative infinities is undefined. [Transformer paper, §3.2.1](https://arxiv.org/html/1706.03762#S3.SS2.SSS1) · [Nick Higham on stable softmax](https://nhigham.com/2021/01/12/what-is-the-softmax-function/)
 
@@ -125,7 +119,7 @@ When the distribution approaches a one-hot vector, these derivatives become smal
 
 ### Work through one query
 
-Follow *bank* in *the bank lends*. The vectors are illustrative and two-dimensional. Raschka’s notebook starts with a useful debugging exercise: temporarily use the same input vectors for queries, keys, and values, compute one row by hand, then compare it with the corresponding row of the batched calculation. After that check, introduce the three learned projections. The example here starts with the vectors after projection. [Raschka, chapter 3, §§3.3–3.4](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/01_main-chapter-code/ch03.ipynb)
+Follow _bank_ in _the bank lends_. The vectors are illustrative and two-dimensional. Raschka’s notebook starts with a useful debugging exercise: temporarily use the same input vectors for queries, keys, and values, compute one row by hand, then compare it with the corresponding row of the batched calculation. After that check, introduce the three learned projections. The example here starts with the vectors after projection. [Raschka, chapter 3, §§3.3–3.4](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/01_main-chapter-code/ch03.ipynb)
 
 {% include self-attention-steps.html %}
 
@@ -138,11 +132,11 @@ o_{\text{bank},2}&\approx 0.140(1)+0.284(0)+0.576(2)=1.292.
 \end{aligned}
 $$
 
-*Lends* dominates the second output coordinate because it has both the largest attention weight and a large second value component. Attention is linear in $$V$$ **for fixed** $$A$$. The full self-attention operation is nonlinear in $$X$$ because changing $$X$$ can change the weights as well as the values.
+_Lends_ dominates the second output coordinate because it has both the largest attention weight and a large second value component. Attention is linear in $$V$$ **for fixed** $$A$$. The full self-attention operation is nonlinear in $$X$$ because changing $$X$$ can change the weights as well as the values.
 
 ### Calculate the complete attention matrix
 
-The animation follows only the query from *bank*. A real self-attention head processes a query from every position at once. Extend the same illustrative example with
+The animation follows only the query from _bank_. A real self-attention head processes a query from every position at once. Extend the same illustrative example with
 
 $$
 Q=
@@ -165,7 +159,7 @@ V=
 \end{bmatrix}.
 $$
 
-Rows correspond, in order, to *the*, *bank*, and *lends*. Multiplying every query by every key gives the full score matrix. Because $$d_k=2$$, divide every entry by $$\sqrt 2$$.
+Rows correspond, in order, to _the_, _bank_, and _lends_. Multiplying every query by every key gives the full score matrix. Because $$d_k=2$$, divide every entry by $$\sqrt 2$$.
 
 $$
 \frac{QK^\top}{\sqrt 2}
@@ -209,7 +203,7 @@ This is an original worked example. It exposes two common implementation mistake
 
 ## Multi-head attention
 
-A single head uses one weight distribution per query to mix all its value features. Multiple heads can use different routing distributions and feature projections. For instance, two heads can follow different relationships involving *telescope* in *the man saw the astronomer with a telescope*. That illustrates capacity rather than an assigned role. During training some heads can learn overlapping patterns.
+A single head uses one weight distribution per query to mix all its value features. Multiple heads can use different routing distributions and feature projections. For instance, two heads can follow different relationships involving _telescope_ in _the man saw the astronomer with a telescope_. That illustrates capacity rather than an assigned role. During training some heads can learn overlapping patterns.
 
 <figure class="paper-figure">
   <img src="{{ '/assets/vaswani-2017-multi-head.png' | relative_url }}" alt="The paper shows query, key, and value inputs projected into several parallel attention heads. Their outputs are concatenated and projected again." width="380" loading="lazy">
@@ -247,7 +241,7 @@ $$
 =\sum_{r=1}^{h} A_r X_{KV}(W_r^V W_r^O).
 $$
 
-This is the distinction used in *Transformer Circuits*. The query–key map determines $$A_r$$, which controls where the head reads. The value and output projections combine into $$W_r^V W_r^O$$, which controls what it writes. That composite feature map has rank at most $$d_v$$ because the head passes information through a $$d_v$$-dimensional space. [Elhage et al., A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
+This is the distinction used in _Transformer Circuits_. The query–key map determines $$A_r$$, which controls where the head reads. The value and output projections combine into $$W_r^V W_r^O$$, which controls what it writes. That composite feature map has rank at most $$d_v$$ because the head passes information through a $$d_v$$-dimensional space. [Elhage et al., A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
 
 ### Read an attention visualization
 
@@ -256,7 +250,7 @@ This is the distinction used in *Transformer Circuits*. The query–key map dete
   <figcaption>Start at <em>it</em> on the right and follow the orange lines to the source tokens on the left. Stronger color shows greater attention weight in the selected head. Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/#self-attention-at-a-high-level">The Illustrated Transformer</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</figcaption>
 </figure>
 
-Google’s release post compares translation examples where *it* refers to the animal in one sentence and the street in another. French makes the distinction visible in the output because the nouns have different grammatical genders. The authors show how one trained encoder head’s weights for *it* change with the sentence. To inspect a model yourself, BertViz’s head view shows the links between query and key positions, and its neuron view breaks a match into individual query and key components. Read the links as weights on values, then use the value–output map above to reason about the information those weights move. [Google Research, Flow of Information](https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/) · [BertViz, head and neuron views](https://github.com/jessevig/bertviz#-quick-tour)
+Google’s release post compares translation examples where _it_ refers to the animal in one sentence and the street in another. French makes the distinction visible in the output because the nouns have different grammatical genders. The authors show how one trained encoder head’s weights for _it_ change with the sentence. To inspect a model yourself, BertViz’s head view shows the links between query and key positions, and its neuron view breaks a match into individual query and key components. Read the links as weights on values, then use the value–output map above to reason about the information those weights move. [Google Research, Flow of Information](https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/) · [BertViz, head and neuron views](https://github.com/jessevig/bertviz#-quick-tour)
 
 ## Embeddings and position
 
@@ -324,34 +318,34 @@ The authors found learned positions performed similarly on their development set
 
 The architecture diagram describes a family of models. These are the two configurations reported in the paper. Values omitted from the paper’s “big” row inherit the previously stated design, such as $$d_k=d_v=d_{\text{model}}/h=64$$ and label smoothing of 0.1.
 
-| Setting | Base | Big | Why it matters |
-| --- | ---: | ---: | --- |
-| Encoder and decoder layers, $$N$$ | 6 + 6 | 6 + 6 | Depth is unchanged; “big” is mainly wider |
-| Model width, $$d_{\text{model}}$$ | 512 | 1024 | Width of every residual-stream token vector |
-| FFN hidden width, $$d_{\text{ff}}$$ | 2048 | 4096 | Four times the model width in both versions |
-| Attention heads, $$h$$ | 8 | 16 | Keeps each head at 64 key/value features |
-| $$d_k=d_v$$ per head | 64 | 64 | Head width does not increase in the big model |
-| Residual dropout | 0.1 | 0.3 | The English–French big model instead used 0.1 |
-| Label smoothing, $$\epsilon_{ls}$$ | 0.1 | 0.1 | Same smoothing strength |
-| Training steps | 100,000 | 300,000 | Big also uses slower steps |
-| Parameters | 65 million | 213 million | Reported for English–German |
-| Eight-P100 training time | about 12 hours | about 3.5 days | Hardware- and implementation-specific |
+| Setting                             |           Base |            Big | Why it matters                                |
+| ----------------------------------- | -------------: | -------------: | --------------------------------------------- |
+| Encoder and decoder layers, $$N$$   |          6 + 6 |          6 + 6 | Depth is unchanged; “big” is mainly wider     |
+| Model width, $$d_{\text{model}}$$   |            512 |           1024 | Width of every residual-stream token vector   |
+| FFN hidden width, $$d_{\text{ff}}$$ |           2048 |           4096 | Four times the model width in both versions   |
+| Attention heads, $$h$$              |              8 |             16 | Keeps each head at 64 key/value features      |
+| $$d_k=d_v$$ per head                |             64 |             64 | Head width does not increase in the big model |
+| Residual dropout                    |            0.1 |            0.3 | The English–French big model instead used 0.1 |
+| Label smoothing, $$\epsilon_{ls}$$  |            0.1 |            0.1 | Same smoothing strength                       |
+| Training steps                      |        100,000 |        300,000 | Big also uses slower steps                    |
+| Parameters                          |     65 million |    213 million | Reported for English–German                   |
+| Eight-P100 training time            | about 12 hours | about 3.5 days | Hardware- and implementation-specific         |
 
 Both use post-norm blocks, sinusoidal positions, ReLU FFNs, Adam, and 4,000 warmup steps. The big configuration does not simply add more heads: it doubles the residual and FFN widths and trains three times as many steps. [Transformer paper, §§5.2–5.4 and Table 3](https://arxiv.org/html/1706.03762#S5)
 
 ### The three kinds of attention
 
-| Sublayer | Query input | Key and value input | Score shape per head |
-| --- | --- | --- | --- |
-| Encoder self-attention | Source hidden states | Same source hidden states | $$n\times n$$ |
-| Decoder masked self-attention | Target hidden states | Same target hidden states | $$m\times m$$ |
-| Decoder cross-attention | Decoder states after masked self-attention | Final encoder output | $$m\times n$$ |
+| Sublayer                      | Query input                                | Key and value input       | Score shape per head |
+| ----------------------------- | ------------------------------------------ | ------------------------- | -------------------- |
+| Encoder self-attention        | Source hidden states                       | Same source hidden states | $$n\times n$$        |
+| Decoder masked self-attention | Target hidden states                       | Same target hidden states | $$m\times m$$        |
+| Decoder cross-attention       | Decoder states after masked self-attention | Final encoder output      | $$m\times n$$        |
 
 Encoder self-attention reads all valid source keys. Decoder self-attention reads valid target keys up to and including the query position. Cross-attention reads valid source keys for each target query. Every decoder layer reads the same encoder output, with its own learned key and value projections. This is where a target position can align to source tokens regardless of the source and target lengths.
 
 ### Work through cross-attention
 
-Cross-attention uses the same equation as self-attention; only the origins of the matrices change. Suppose an encoder has produced three source rows for *le chat dort*, while a decoder layer currently has two target-side rows. For one illustrative head, let
+Cross-attention uses the same equation as self-attention; only the origins of the matrices change. Suppose an encoder has produced three source rows for _le chat dort_, while a decoder layer currently has two target-side rows. For one illustrative head, let
 
 $$
 Q_{\mathrm{tgt}}=
@@ -500,24 +494,24 @@ This softmax runs over **vocabulary entries**. The earlier softmax inside attent
 
 ### Teacher forcing, shifting, and masking
 
-For a target *We are friends*, the decoder input is shifted right by one place. The gold labels include the end-of-sequence token.
+For a target _We are friends_, the decoder input is shifted right by one place. The gold labels include the end-of-sequence token.
 
 | Position | Decoder input | Gold label | Visible decoder inputs |
-| --- | --- | --- | --- |
-| 1 | BOS | We | BOS |
-| 2 | We | are | BOS, We |
-| 3 | are | friends | BOS, We, are |
-| 4 | friends | EOS | BOS, We, are, friends |
+| -------- | ------------- | ---------- | ---------------------- |
+| 1        | BOS           | We         | BOS                    |
+| 2        | We            | are        | BOS, We                |
+| 3        | are           | friends    | BOS, We, are           |
+| 4        | friends       | EOS        | BOS, We, are, friends  |
 
 This is **teacher forcing**. Every target prefix comes from the known reference, so the training program can score all rows in one decoder pass. The shift places the answer for a row in a later input position. The causal mask prevents the row from reading that input. Both are necessary: if the labels were unshifted, the visible diagonal would expose the current answer. Cross-attention can still read the entire source because the source is known at both training and inference.
 
 Training and inference therefore expose the decoder to different prefixes:
 
-| Stage | Prefix used to predict the next token | Can positions run together? |
-| --- | --- | --- |
-| Training | Gold reference tokens | Yes, with a causal mask |
-| Inference, first step | BOS | Only the current step is new |
-| Inference, later steps | The model’s own earlier choices | No; each new choice extends the next prefix |
+| Stage                  | Prefix used to predict the next token | Can positions run together?                 |
+| ---------------------- | ------------------------------------- | ------------------------------------------- |
+| Training               | Gold reference tokens                 | Yes, with a causal mask                     |
+| Inference, first step  | BOS                                   | Only the current step is new                |
+| Inference, later steps | The model’s own earlier choices       | No; each new choice extends the next prefix |
 
 This mismatch is often called **exposure bias**: training conditions on correct histories, but generation must continue after its own mistakes. It is not unique to Transformers, and the original paper does not propose a special solution for it. Ranzato and colleagues describe how the discrepancy can let errors accumulate in sequence generation. [Ranzato et al., Sequence Level Training with Recurrent Neural Networks](https://arxiv.org/abs/1511.06732)
 
@@ -606,12 +600,12 @@ For a sequence of length $$n$$ and total head width $$d$$, forming the scores an
 
 The paper’s Table 1 compares the main position-mixing operation. Its sequential depth is about dependencies between positions **within a layer**. It does not count the stacked model layers or autoregressive output steps.
 
-| Operation | Work per layer | Sequential operations | Maximum path |
-| --- | --- | --- | --- |
-| Dense self-attention | $$O(n^2d)$$ | $$O(1)$$ | $$O(1)$$ |
-| Recurrence | $$O(nd^2)$$ | $$O(n)$$ | $$O(n)$$ |
-| Width-$$k$$ convolution as in Table 1 | $$O(knd^2)$$ | $$O(1)$$ | $$O(\log_k n)$$ with dilation |
-| Local attention over $$r$$ positions | $$O(rnd)$$ | $$O(1)$$ | $$O(n/r)$$ |
+| Operation                             | Work per layer | Sequential operations | Maximum path                  |
+| ------------------------------------- | -------------- | --------------------- | ----------------------------- |
+| Dense self-attention                  | $$O(n^2d)$$    | $$O(1)$$              | $$O(1)$$                      |
+| Recurrence                            | $$O(nd^2)$$    | $$O(n)$$              | $$O(n)$$                      |
+| Width-$$k$$ convolution as in Table 1 | $$O(knd^2)$$   | $$O(1)$$              | $$O(\log_k n)$$ with dilation |
+| Local attention over $$r$$ positions  | $$O(rnd)$$     | $$O(1)$$              | $$O(n/r)$$                    |
 
 Dense self-attention trades square growth in the number of token pairs for a one-hop connection between any two source positions. Restricting the neighborhood reduces work per layer, while information from distant positions may need more layers to travel. Sequence length, width, kernel implementation, and hardware all affect wall-clock time. [Transformer paper, §4 and Table 1](https://arxiv.org/html/1706.03762#S4)
 
@@ -637,26 +631,26 @@ BLEU is typically reported on a 0–100 scale. Per-token perplexity $$\exp(\math
 
 **Ablations.** These were measured on English–German **newstest2013**, the development set, without checkpoint averaging. The table below separates what changed from what can reasonably be concluded.
 
-| Change from the 25.8-BLEU base model | Dev BLEU | What this experiment says—and does not say |
-| --- | ---: | --- |
-| 1 head, $$d_k=d_v=512$$ | 24.9 | One wide routing pattern was worse than several narrower ones at similar attention cost |
-| 4 heads, $$d_k=d_v=128$$ | 25.5 | Some benefit appears before eight heads |
-| 16 heads, $$d_k=d_v=32$$ | 25.8 | Matched base; eight heads was not a unique optimum |
-| 32 heads, $$d_k=d_v=16$$ | 25.4 | More heads can make each head too narrow; head count alone is not a monotonic quality knob |
-| Reduce only $$d_k$$ to 16 | 25.1 | A small compatibility space hurt more than base, even though values retained their width |
-| Reduce only $$d_k$$ to 32 | 25.4 | The less severe reduction hurt less, supporting the same pattern |
-| 2 layers per stack | 23.7 | This shallow model underfit relative to base in the reported budget |
-| 4 layers per stack | 25.3 | Most, but not all, base performance returned |
-| 8 layers per stack | 25.5 | Extra depth alone did not beat base under this setup |
-| $$d_{\text{model}}=256$$ | 24.5 | A narrower residual stream reduced both capacity and parameters |
-| $$d_{\text{model}}=1024$$ | 26.0 | A wider model improved BLEU, at 168M parameters |
-| $$d_{\text{ff}}=1024$$ | 25.4 | Shrinking the token-wise feature mixer hurt |
-| $$d_{\text{ff}}=4096$$ | 26.2 | Expanding it gave the best BLEU among the listed single changes |
-| No dropout | 24.6 | The large drop supports dropout as important regularization here |
-| Dropout 0.2 | 25.5 | More than base’s 0.1 was slightly worse, so “more regularization” was not automatically better |
-| No label smoothing | 25.3 | Perplexity improved to 4.67 while BLEU worsened: likelihood confidence and sequence quality can disagree |
-| Label smoothing 0.2 | 25.7 | Stronger smoothing nearly matched base BLEU but worsened perplexity to 5.47 |
-| Learned instead of sinusoidal positions | 25.7 | Nearly tied base; this experiment does not establish a universal winner |
+| Change from the 25.8-BLEU base model    | Dev BLEU | What this experiment says—and does not say                                                               |
+| --------------------------------------- | -------: | -------------------------------------------------------------------------------------------------------- |
+| 1 head, $$d_k=d_v=512$$                 |     24.9 | One wide routing pattern was worse than several narrower ones at similar attention cost                  |
+| 4 heads, $$d_k=d_v=128$$                |     25.5 | Some benefit appears before eight heads                                                                  |
+| 16 heads, $$d_k=d_v=32$$                |     25.8 | Matched base; eight heads was not a unique optimum                                                       |
+| 32 heads, $$d_k=d_v=16$$                |     25.4 | More heads can make each head too narrow; head count alone is not a monotonic quality knob               |
+| Reduce only $$d_k$$ to 16               |     25.1 | A small compatibility space hurt more than base, even though values retained their width                 |
+| Reduce only $$d_k$$ to 32               |     25.4 | The less severe reduction hurt less, supporting the same pattern                                         |
+| 2 layers per stack                      |     23.7 | This shallow model underfit relative to base in the reported budget                                      |
+| 4 layers per stack                      |     25.3 | Most, but not all, base performance returned                                                             |
+| 8 layers per stack                      |     25.5 | Extra depth alone did not beat base under this setup                                                     |
+| $$d_{\text{model}}=256$$                |     24.5 | A narrower residual stream reduced both capacity and parameters                                          |
+| $$d_{\text{model}}=1024$$               |     26.0 | A wider model improved BLEU, at 168M parameters                                                          |
+| $$d_{\text{ff}}=1024$$                  |     25.4 | Shrinking the token-wise feature mixer hurt                                                              |
+| $$d_{\text{ff}}=4096$$                  |     26.2 | Expanding it gave the best BLEU among the listed single changes                                          |
+| No dropout                              |     24.6 | The large drop supports dropout as important regularization here                                         |
+| Dropout 0.2                             |     25.5 | More than base’s 0.1 was slightly worse, so “more regularization” was not automatically better           |
+| No label smoothing                      |     25.3 | Perplexity improved to 4.67 while BLEU worsened: likelihood confidence and sequence quality can disagree |
+| Label smoothing 0.2                     |     25.7 | Stronger smoothing nearly matched base BLEU but worsened perplexity to 5.47                              |
+| Learned instead of sinusoidal positions |     25.7 | Nearly tied base; this experiment does not establish a universal winner                                  |
 
 Each row is a limited controlled comparison, not a law about all Transformers. Several changes also alter parameter count, and the table does not report repeated runs or uncertainty intervals. The safest reading is directional: multiple heads help relative to one in this setup; extremely narrow key spaces hurt; capacity and regularization matter; and learned and sinusoidal positions were effectively tied on this development evaluation. [Transformer paper, §6.2 and Table 3](https://arxiv.org/html/1706.03762#S6.SS2)
 
