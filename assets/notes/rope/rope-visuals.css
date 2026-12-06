@@ -1,0 +1,333 @@
+.rope-visual {
+  --rope-query: #216394;
+  --rope-key: #9a4618;
+  margin: 1.5rem 0;
+  padding: clamp(0.75rem, 3vw, 1.25rem);
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.4rem;
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+}
+
+[data-theme="dark"] .rope-visual {
+  --rope-query: #80c7ff;
+  --rope-key: #ffba90;
+}
+
+.rope-visual [hidden] {
+  display: none;
+}
+
+.rope-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.4rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.rope-controls label span {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  font-weight: 600;
+}
+
+.rope-controls input {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  accent-color: var(--rope-query);
+}
+
+.rope-controls input:focus-visible {
+  outline: 2px solid var(--rope-query);
+  outline-offset: 3px;
+}
+
+.rope-visual output {
+  font-variant-numeric: tabular-nums;
+}
+
+.rope-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.rope-panel {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 0.5rem 0.25rem 0;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.3rem;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.rope-panel svg {
+  display: block;
+  width: min(100%, 13rem);
+  height: auto;
+}
+
+.rope-orbit,
+.rope-axes,
+.rope-angle {
+  fill: none;
+  stroke: currentColor;
+}
+
+.rope-orbit,
+.rope-axes {
+  opacity: 0.23;
+}
+
+.rope-angle {
+  stroke-width: 2;
+}
+
+.rope-query {
+  color: var(--rope-query);
+}
+
+.rope-key {
+  color: var(--rope-key);
+}
+
+.rope-panel g,
+.rope-origin {
+  fill: currentColor;
+}
+
+.rope-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.rope-arrow-dashed {
+  stroke-dasharray: 3 5;
+  stroke-width: 2.5;
+}
+
+.rope-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-top: 0.65rem;
+}
+
+.rope-readout output,
+.rope-cache-operation strong {
+  font-weight: 700;
+}
+
+.rope-visual figcaption {
+  margin-top: 0.75rem;
+  color: color-mix(in srgb, var(--global-text-color) 76%, var(--global-bg-color));
+  font-size: 0.9rem;
+}
+
+.rope-cache-operation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  border-left: 3px solid var(--rope-query);
+  padding-left: 0.65rem;
+}
+
+.rope-math {
+  font-family: Georgia, serif;
+  font-size: 1.1em;
+  white-space: nowrap;
+}
+
+.rope-cache-heading {
+  margin: 0.85rem 0 0.35rem;
+}
+
+.rope-cache-tiles {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.8rem), 1fr));
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+}
+
+.rope-cache-tiles li {
+  display: grid;
+  justify-items: center;
+  padding: 0.4rem;
+  border: 1px dashed var(--global-divider-color);
+  border-radius: 0.3rem;
+  text-align: center;
+}
+
+.rope-cache-tiles li[data-rope-slot="new"] {
+  border-color: var(--rope-query);
+  border-style: solid;
+  box-shadow: inset 0 0 0 1px var(--rope-query);
+}
+
+.rope-cache-tiles [data-rope-cache-state] {
+  font-weight: 600;
+}
+
+.rope-flow svg {
+  display: block;
+  width: min(100%, 27rem);
+  height: auto;
+  margin-inline: auto;
+  color: var(--global-text-color);
+  overflow: visible;
+}
+
+.rope-flow .rope-flow-node rect {
+  fill: var(--global-bg-color);
+  stroke: color-mix(in srgb, currentColor 46%, transparent);
+}
+
+.rope-flow .rope-flow-rope rect {
+  fill: color-mix(in srgb, var(--rope-key) 12%, var(--global-bg-color));
+  stroke: var(--rope-key);
+  stroke-width: 1.5;
+}
+
+.rope-flow text {
+  fill: currentColor;
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.rope-flow .rope-flow-small {
+  font-weight: 400;
+  font-size: 11.5px;
+}
+
+.rope-flow .rope-flow-weights {
+  text-anchor: start;
+}
+
+.rope-flow-edges {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.rope-flow marker path {
+  fill: currentColor;
+}
+
+.rope-flow .rope-flow-angle-edge {
+  stroke: var(--rope-key);
+  stroke-dasharray: 4 3;
+}
+
+.rope-geometry-score {
+  border-top: 1px solid var(--global-divider-color);
+  width: 100%;
+  padding-block: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rope-geometry-score b {
+  display: inline-block;
+}
+
+.rope-angle-gap {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rope-info {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  margin-left: 0.2rem;
+}
+
+.rope-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--global-theme-color, #216394);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, serif;
+  line-height: 1;
+  cursor: help;
+  vertical-align: 0.12em;
+}
+
+.rope-info-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.45rem);
+  transform: translateX(-50%);
+  width: min(19rem, 80vw);
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.4rem;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  font-size: 0.82rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 20;
+}
+
+.rope-info:hover .rope-info-tip,
+.rope-info:focus-within .rope-info-tip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rope-example {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(33, 99, 148, 0.22);
+  border-left: 4px solid var(--rope-query, #216394);
+  border-radius: 0.45rem;
+  background: rgba(33, 99, 148, 0.06);
+}
+
+[data-theme="dark"] .rope-example {
+  border-color: rgba(128, 199, 255, 0.25);
+  border-left-color: #80c7ff;
+  background: rgba(128, 199, 255, 0.08);
+}
+
+.rope-example > :first-child {
+  margin-top: 0;
+}
+
+.rope-example > :last-child {
+  margin-bottom: 0;
+}
+
+.rope-visual img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}

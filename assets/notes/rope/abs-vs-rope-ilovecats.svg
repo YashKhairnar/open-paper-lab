@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" role="img" aria-labelledby="abs-rope-title abs-rope-desc">
+  <title id="abs-rope-title">Absolute position encoding vs. RoPE on "I love cats"</title>
+  <desc id="abs-rope-desc">Left: Absolute PE adds position vectors p0, p1, p2 to token embeddings once before Layer 1, so q, k, v, and the MLP all see them. Right: RoPE leaves embeddings and v alone, and rotates q and k by R(m) inside every attention layer.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#245e93"/>
+    </marker>
+    <style>
+      .bg { fill: #fafbfd; stroke: #e2e8f0; stroke-width: 1; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 10; }
+      .title { font: 600 14px system-ui, -apple-system, sans-serif; fill: #0f172a; }
+      .sub { font: 400 11.5px system-ui, -apple-system, sans-serif; fill: #475569; }
+      .tok { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #1e293b; }
+      .box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1; rx: 6; }
+      .box-accent { fill: #eff6ff; stroke: #245e93; stroke-width: 1.3; rx: 6; }
+      .box-pos { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.1; rx: 5; }
+      .math { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+      .math-blue { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1d4ed8; }
+      .math-orange { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #c2410c; }
+      .line { stroke: #475569; stroke-width: 1.3; fill: none; }
+      .line-blue { stroke: #245e93; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="758" height="288" rx="12"/>
+
+  <!-- Left Panel: Absolute PE -->
+  <rect class="panel" x="16" y="16" width="354" height="258"/>
+  <text class="title" x="32" y="42">Absolute PE (added once at input)</text>
+  <text class="sub" x="32" y="60">Position enters the residual stream before Layer 1</text>
+
+  <!-- Tokens -->
+  <rect class="box" x="32" y="80" width="88" height="32"/>
+  <text class="tok" x="76" y="100" text-anchor="middle">emb("I")</text>
+  <rect class="box" x="148" y="80" width="96" height="32"/>
+  <text class="tok" x="196" y="100" text-anchor="middle">emb("love")</text>
+  <rect class="box" x="268" y="80" width="88" height="32"/>
+  <text class="tok" x="312" y="100" text-anchor="middle">emb("cats")</text>
+
+  <!-- Plus circles and p_t -->
+  <rect class="box-pos" x="52" y="124" width="48" height="24"/>
+  <text class="math-orange" x="76" y="140" text-anchor="middle">+ p₀</text>
+  <rect class="box-pos" x="172" y="124" width="48" height="24"/>
+  <text class="math-orange" x="196" y="140" text-anchor="middle">+ p₁</text>
+  <rect class="box-pos" x="288" y="124" width="48" height="24"/>
+  <text class="math-orange" x="312" y="140" text-anchor="middle">+ p₂</text>
+
+  <path class="line" d="M76 148 V170" marker-end="url(#arr)"/>
+  <path class="line" d="M196 148 V170" marker-end="url(#arr)"/>
+  <path class="line" d="M312 148 V170" marker-end="url(#arr)"/>
+
+  <rect class="box" x="32" y="176" width="324" height="38"/>
+  <text class="sub" x="194" y="199" text-anchor="middle">Layer 1..L: q, k, v, and MLP all see (xₜ + pₜ)</text>
+
+  <text class="sub" x="194" y="242" text-anchor="middle">Score depends on absolute positions m and n</text>
+
+  <!-- Right Panel: RoPE -->
+  <rect class="panel" x="390" y="16" width="354" height="258"/>
+  <text class="title" x="406" y="42">RoPE (rotated in every attention layer)</text>
+  <text class="sub" x="406" y="60">Only q and k are rotated; v and MLP stay position-free</text>
+
+  <!-- Projection inputs -->
+  <rect class="box" x="406" y="80" width="322" height="34"/>
+  <text class="sub" x="567" y="101" text-anchor="middle">Token vectors x₀ ("I"), x₁ ("love"), x₂ ("cats")</text>
+
+  <!-- Split to q, k, v -->
+  <path class="line" d="M475 114 V134" marker-end="url(#arr)"/>
+  <path class="line" d="M567 114 V134" marker-end="url(#arr)"/>
+  <path class="line" d="M665 114 V196" marker-end="url(#arr)"/>
+
+  <rect class="box-accent" x="418" y="138" width="114" height="38"/>
+  <text class="math-blue" x="475" y="155" text-anchor="middle">qₘ → R(m)qₘ</text>
+  <text class="sub" x="475" y="170" text-anchor="middle">rotate query</text>
+
+  <rect class="box-accent" x="542" y="138" width="114" height="38"/>
+  <text class="math-blue" x="599" y="155" text-anchor="middle">kₙ → R(n)kₙ</text>
+  <text class="sub" x="599" y="170" text-anchor="middle">rotate key</text>
+
+  <rect class="box" x="666" y="138" width="62" height="38"/>
+  <text class="math" x="697" y="155" text-anchor="middle">vₙ</text>
+  <text class="sub" x="697" y="170" text-anchor="middle">untouched</text>
+
+  <path class="line-blue" d="M475 176 V196" marker-end="url(#arr-blue)"/>
+  <path class="line-blue" d="M599 176 V196" marker-end="url(#arr-blue)"/>
+
+  <rect class="box-accent" x="406" y="200" width="322" height="34"/>
+  <text class="math-blue" x="567" y="221" text-anchor="middle">score = (R(m)qₘ) · (R(n)kₙ) = qₘᵀ R(n−m) kₙ</text>
+
+  <text class="sub" x="567" y="256" text-anchor="middle">Score depends only on relative offset (n − m)</text>
+</svg>
