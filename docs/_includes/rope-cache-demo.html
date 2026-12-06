@@ -1,0 +1,35 @@
+<figure class="rope-visual" data-rope-cache>
+  <div class="rope-controls" hidden>
+    <label for="rope-cache-position">
+      <span>Decode position <output for="rope-cache-position" id="rope-cache-position-value">2</output></span>
+      <input id="rope-cache-position" type="range" min="2" max="4" step="1" value="2" aria-describedby="rope-cache-caption" />
+    </label>
+  </div>
+
+  <div class="rope-cache-operation">
+    <span>Rotate at position <strong data-rope-cache-index>2</strong></span>
+    <span class="rope-math">
+      (<span data-rope-cache-query>q₂</span>, <span data-rope-cache-key>k₂</span>) → (<span data-rope-cache-query-rotated>q′₂</span>,
+      <span data-rope-cache-key-rotated>k′₂</span>)
+    </span>
+  </div>
+
+  <p class="rope-cache-heading">Keys scored by <strong class="rope-math" data-rope-cache-active-query>q′₂</strong></p>
+  <ol class="rope-cache-tiles" aria-label="Available keys and values by position">
+    {% assign tokens = 'cats,sit,still,on,mats' | split: ',' %} {% assign subscripts = '₀,₁,₂,₃,₄' | split: ',' %} {% for index in (0..4) %} {% if
+    index == 2 %}{% assign state = 'new' %}{% else %}{% assign state = 'cached' %}{% endif %}
+    <li data-rope-slot="{{ state }}" {% if index>
+      2 %}hidden{% endif %}>
+      <span><em>{{ tokens[index] }}</em> · {{ index }}</span>
+      <strong class="rope-math">k′{{ subscripts[index] }}, v{{ subscripts[index] }}</strong>
+      <span data-rope-cache-state>{% if index == 2 %}New{% else %}Cached{% endif %}</span>
+      <span>Offset <strong data-rope-cache-offset>{{ index | minus: 2 }}</strong></span>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <figcaption id="rope-cache-caption">
+    Start with <em>cats sit</em> in the cache. Step through <em>still on mats</em> and watch the new key–value pair become a cached pair. The offset
+    of <em>cats</em> changes each step even though its cached key stays fixed.
+  </figcaption>
+</figure>

@@ -1,0 +1,56 @@
+<link rel="stylesheet" href="{{ '/assets/notes/rope/rope-visuals.css' | relative_url }}" />
+<script src="{{ '/assets/notes/rope/rope-visuals.js' | relative_url }}" defer></script>
+
+<figure class="rope-visual" data-rope-shift>
+  <div class="rope-controls" hidden>
+    <label for="rope-shift">
+      <span>Shift both positions <output id="rope-shift-value" for="rope-shift">+5 tokens</output></span>
+      <input id="rope-shift" type="range" min="0" max="6" step="1" value="5" aria-describedby="rope-shift-caption" />
+    </label>
+    <label for="rope-offset">
+      <span>Move the key relative to the query <output id="rope-offset-value" for="rope-offset">−1 token</output></span>
+      <input id="rope-offset" type="range" min="-1" max="1" step="1" value="-1" aria-describedby="rope-shift-caption" />
+    </label>
+  </div>
+
+  <div class="rope-pair">
+    {% assign panels = 'reference,shifted' | split: ',' %} {% for panel in panels %} {% if panel == 'reference' %} {% assign query_position = 1 %} {%
+    assign heading = 'Before the shift' %} {% else %} {% assign query_position = 6 %} {% assign heading = 'After the shift' %} {% endif %} {% assign
+    key_position = query_position | minus: 1 %} {% assign query_angle = query_position | times: -57.29578 %} {% assign key_angle = key_position |
+    times: -57.29578 | minus: 90 %}
+    <div class="rope-panel" data-rope-panel="{{ panel }}">
+      <strong>{{ heading }}</strong>
+      <span
+        >Query <b class="rope-query" data-rope-query-position>{{ query_position }}</b> · Key
+        <b class="rope-key" data-rope-key-position>{{ key_position }}</b></span
+      >
+      <svg viewBox="0 0 180 180" aria-hidden="true">
+        <circle class="rope-orbit" cx="90" cy="90" r="66" />
+        <path class="rope-axes" d="M14 90h152M90 14v152" />
+        <path class="rope-angle" data-rope-angle d="M122 90 A32 32 0 0 0 116.93 72.71" transform="rotate({{ query_angle }} 90 90)" />
+        <g class="rope-query" data-rope-query transform="rotate({{ query_angle }} 90 90)">
+          <path class="rope-arrow" d="M90 90h56" />
+          <path d="m156 90-12-6v12z" />
+        </g>
+        <g class="rope-key" data-rope-key transform="rotate({{ key_angle }} 90 90)">
+          <path class="rope-arrow rope-arrow-dashed" d="M90 90h58" />
+          <path d="m156 90-9-4.5v9z" />
+        </g>
+        <circle class="rope-origin" cx="90" cy="90" r="3" />
+      </svg>
+      <span class="rope-geometry-score">Dot product <b data-rope-dot>0.8415</b></span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <p class="rope-angle-gap">Angle between arrows <output id="rope-angle-gap" for="rope-offset">0.571 rad</output> in both views</p>
+  <div class="rope-readout">
+    <span><span class="rope-query" aria-hidden="true">━</span> Query from <em>sit</em></span>
+    <span><span class="rope-key" aria-hidden="true">┅</span> Key from <em data-rope-key-token>cats</em></span>
+  </div>
+
+  <figcaption id="rope-shift-caption">
+    The query starts pointing right and each candidate key starts pointing up. Shift both positions to see the same score at new positions. Move the
+    key from <em>cats</em> to <em>sit</em> to see the score drop to zero. The figure shows scores before masking, so you can also try <em>still</em>.
+  </figcaption>
+</figure>

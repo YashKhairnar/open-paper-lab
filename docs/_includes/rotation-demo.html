@@ -1,0 +1,228 @@
+<style>
+  .rotation-demo {
+    margin-block: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.4rem;
+  }
+  .rotation-demo-controls {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) auto;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .rotation-demo-angle {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+  }
+  .rotation-demo-angle span {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--global-text-color);
+    font-weight: 500;
+  }
+  .rotation-demo-angle output,
+  .rotation-demo-readout output {
+    font-variant-numeric: tabular-nums;
+  }
+  .rotation-demo-angle input {
+    width: 100%;
+    min-height: 2.75rem;
+    accent-color: var(--global-theme-color);
+  }
+  .rotation-demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .rotation-demo button {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--global-theme-color);
+    border-radius: 0.3rem;
+    background: var(--global-bg-color);
+    color: var(--global-theme-color);
+  }
+  .rotation-demo-stage {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-block: 1px solid var(--global-divider-color);
+    color: var(--global-text-color);
+  }
+  .rotation-demo-grid {
+    stroke: var(--global-divider-color);
+    stroke-width: 1;
+  }
+  .rotation-demo-axis {
+    stroke: var(--global-text-color-light);
+    stroke-width: 1.5;
+  }
+  .rotation-demo-orbit {
+    fill: none;
+    stroke: var(--global-divider-color);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 7;
+  }
+  .rotation-demo-vector-original,
+  .rotation-demo-vector-rotated {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .rotation-demo-vector-original {
+    stroke: var(--global-text-color-light);
+    stroke-dasharray: 8 5;
+  }
+  .rotation-demo-vector-rotated {
+    stroke: var(--global-theme-color);
+  }
+  .rotation-demo-marker-original {
+    fill: var(--global-text-color-light);
+  }
+  .rotation-demo-marker-rotated {
+    fill: var(--global-theme-color);
+  }
+  .rotation-demo-arc {
+    fill: none;
+    stroke: var(--global-theme-color);
+    stroke-width: 2.5;
+  }
+  .rotation-demo-label {
+    fill: var(--global-text-color);
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .rotation-demo-label-muted {
+    fill: var(--global-text-color-light);
+    font-size: 15px;
+  }
+  .rotation-demo-origin {
+    fill: var(--global-text-color);
+  }
+  .rotation-demo-readout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 1rem;
+    margin-top: 0.8rem;
+  }
+  .rotation-demo-readout p {
+    margin: 0;
+  }
+  .rotation-demo-equation {
+    grid-column: 1 / -1;
+  }
+  .rotation-demo figcaption {
+    margin-top: 0.75rem;
+    color: var(--global-text-color-light);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 40rem) {
+    .rotation-demo-controls,
+    .rotation-demo-readout {
+      grid-template-columns: 1fr;
+    }
+    .rotation-demo-equation {
+      grid-column: auto;
+    }
+    .rotation-demo-label {
+      font-size: 20px;
+    }
+    .rotation-demo-label-muted {
+      font-size: 18px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rotation-demo * {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<figure class="rotation-demo" data-rotation-demo>
+  <div class="rotation-demo-controls">
+    <label class="rotation-demo-angle" for="rotation-demo-angle">
+      <span>Rotation angle φ <output for="rotation-demo-angle" data-rotation-angle>45°</output></span>
+      <input id="rotation-demo-angle" data-rotation-slider type="range" min="-180" max="180" step="1" value="45" />
+    </label>
+    <div class="rotation-demo-buttons" role="group" aria-label="Rotation controls">
+      <button type="button" data-rotation-step>Step +15°</button>
+      <button type="button" data-rotation-play aria-pressed="false">Play</button>
+      <button type="button" data-rotation-reset>Reset</button>
+    </div>
+  </div>
+
+  <svg class="rotation-demo-stage" viewBox="0 0 640 420" role="img" aria-labelledby="rotation-demo-title rotation-demo-description">
+    <title id="rotation-demo-title">Interactive two-dimensional vector rotation</title>
+    <desc id="rotation-demo-description">
+      A fixed dashed vector and a solid rotated vector share the same length. Change phi to see the rotated coordinates and angle.
+    </desc>
+    <defs>
+      <marker id="rotation-demo-arrow-original" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+        <path class="rotation-demo-marker-original" d="M0,0 L8,4 L0,8 Z"></path>
+      </marker>
+      <marker id="rotation-demo-arrow-rotated" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+        <path class="rotation-demo-marker-rotated" d="M0,0 L8,4 L0,8 Z"></path>
+      </marker>
+    </defs>
+
+    <g class="rotation-demo-grid" aria-hidden="true">
+      <line x1="40" y1="30" x2="40" y2="390"></line>
+      <line x1="110" y1="30" x2="110" y2="390"></line>
+      <line x1="180" y1="30" x2="180" y2="390"></line>
+      <line x1="250" y1="30" x2="250" y2="390"></line>
+      <line x1="390" y1="30" x2="390" y2="390"></line>
+      <line x1="460" y1="30" x2="460" y2="390"></line>
+      <line x1="530" y1="30" x2="530" y2="390"></line>
+      <line x1="600" y1="30" x2="600" y2="390"></line>
+      <line x1="30" y1="70" x2="610" y2="70"></line>
+      <line x1="30" y1="140" x2="610" y2="140"></line>
+      <line x1="30" y1="280" x2="610" y2="280"></line>
+      <line x1="30" y1="350" x2="610" y2="350"></line>
+    </g>
+
+    <g aria-hidden="true">
+      <line class="rotation-demo-axis" x1="30" y1="210" x2="610" y2="210"></line>
+      <line class="rotation-demo-axis" x1="320" y1="390" x2="320" y2="30"></line>
+      <text class="rotation-demo-label-muted" x="600" y="201">x₀</text>
+      <text class="rotation-demo-label-muted" x="330" y="46">x₁</text>
+      <circle class="rotation-demo-orbit" cx="320" cy="210" r="184.73"></circle>
+      <path class="rotation-demo-arc" data-rotation-arc d="M 372.73 185.83 A 58 58 0 0 0 340.20 155.65"></path>
+      <line class="rotation-demo-vector-original" x1="320" y1="210" x2="488" y2="133" marker-end="url(#rotation-demo-arrow-original)"></line>
+      <line
+        class="rotation-demo-vector-rotated"
+        data-rotation-vector
+        x1="320"
+        y1="210"
+        x2="384.35"
+        y2="36.76"
+        marker-end="url(#rotation-demo-arrow-rotated)"
+      ></line>
+      <circle class="rotation-demo-origin" cx="320" cy="210" r="4"></circle>
+      <text class="rotation-demo-label-muted" x="492" y="125">x</text>
+      <text class="rotation-demo-label" data-rotation-vector-label x="396" y="29">R(φ)x</text>
+      <text class="rotation-demo-label" data-rotation-arc-label x="372" y="154">φ</text>
+    </g>
+  </svg>
+
+  <div class="rotation-demo-readout">
+    <p><strong>Original</strong> <code>x = [2.40, 1.10]</code></p>
+    <p>
+      <strong>Rotated</strong> <code>R(φ)x = [<output data-rotation-x>0.92</output>, <output data-rotation-y>2.47</output>]</code>
+    </p>
+    <p>
+      <strong>Length</strong> <code>‖x‖ = <output data-rotation-length>2.64</output> = ‖R(φ)x‖</code>
+    </p>
+    <p class="rotation-demo-equation"><code>x′ = [x₀ cos φ − x₁ sin φ, x₀ sin φ + x₁ cos φ]</code></p>
+  </div>
+  <output class="sr-only" data-rotation-status aria-live="polite">Rotation angle 45 degrees.</output>
+  <figcaption>
+    Original interactive diagram. Drag φ to see the rotation matrix change direction while preserving the vector’s length; use negative angles for
+    clockwise rotation.
+  </figcaption>
+</figure>
+
+<script src="{{ '/assets/rotation-demo.js' | relative_url }}" defer></script>

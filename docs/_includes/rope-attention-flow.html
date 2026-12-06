@@ -1,0 +1,58 @@
+<figure class="rope-visual rope-flow" data-rope-flow>
+  <svg viewBox="0 0 328 310" role="img" aria-labelledby="rope-flow-title rope-flow-description">
+    <title id="rope-flow-title">How rotary position embedding affects an attention head</title>
+    <desc id="rope-flow-description">
+      Position IDs supply angles to RoPE. RoPE rotates the projected queries and keys. Their dot products are scaled, masked, and normalized into
+      weights. The projected values take a separate path directly to the final weighted sum, where they meet the weights.
+    </desc>
+    <defs>
+      <marker id="rope-flow-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 8 4 0 8" />
+      </marker>
+    </defs>
+    <g class="rope-flow-edges" marker-end="url(#rope-flow-arrow)">
+      <path d="M120 58V88" />
+      <path class="rope-flow-angle-edge" d="M256 58V100Q256 108 248 108H220" />
+      <path d="M120 142V168" />
+      <path d="M120 222V244" />
+      <path d="M272 176V268Q272 276 264 276H220" />
+    </g>
+    <g class="rope-flow-node">
+      <rect x="20" y="12" width="200" height="46" rx="6" />
+      <text x="120" y="41">
+        Queries and keys
+        <tspan class="rope-math">Q, K</tspan>
+      </text>
+    </g>
+    <g class="rope-flow-position">
+      <text x="270" y="34">Position IDs</text>
+      <text x="270" y="52" class="rope-flow-small">set the angles</text>
+    </g>
+    <g class="rope-flow-node rope-flow-rope">
+      <rect x="20" y="88" width="200" height="54" rx="6" />
+      <text x="120" y="110">Rotate coordinate pairs</text>
+      <text x="120" y="130" class="rope-math">Q, K → Q′, K′</text>
+    </g>
+    <g class="rope-flow-node">
+      <rect x="20" y="168" width="200" height="54" rx="6" />
+      <text x="120" y="190">Compute attention weights</text>
+      <text x="120" y="209" class="rope-flow-small">Dot product · scale · mask · softmax</text>
+    </g>
+    <g class="rope-flow-values">
+      <text x="272" y="164">
+        Values
+        <tspan class="rope-math">V</tspan>
+      </text>
+    </g>
+    <g class="rope-flow-node">
+      <rect x="20" y="244" width="200" height="54" rx="6" />
+      <text x="120" y="266">Mix the values</text>
+      <text x="120" y="286" class="rope-math">Output O = AV</text>
+    </g>
+    <text class="rope-flow-small rope-flow-weights" x="130" y="237">Weights A</text>
+  </svg>
+  <figcaption>
+    Follow the two paths into the output for <em>cats</em>. Rotation changes the weight it puts on <em>love</em>. The value vector from <em>love</em>
+    takes the direct path to the weighted sum.
+  </figcaption>
+</figure>
